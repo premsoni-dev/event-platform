@@ -1,0 +1,15 @@
+{
+  "name": "event-platform",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "./client/node_modules/.bin/vite build client && node server/src/server.js",
+    "build": "./client/node_modules/.bin/vite build client",
+    "start": "node server/src/server.js",
+    "lint": "node --check server/src/server.js && node --check server/src/config/db.js && node --check server/src/config/jwt.js && node --check server/src/middleware/auth.js && node --check server/src/routes/auth.js && node --check server/src/routes/events.js && node --check server/src/routes/public.js"
+  }
+}

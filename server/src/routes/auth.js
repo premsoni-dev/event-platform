@@ -2,6 +2,7 @@ const router = require('express').Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
+const jwtSecret = require('../config/jwt');
 
 router.post('/register', async (req, res, next) => {
   try {
@@ -17,7 +18,7 @@ router.post('/register', async (req, res, next) => {
       [organizationName.trim(), name.trim(), email.toLowerCase().trim(), passwordHash]
     );
     const user = { id: result.insertId, organizationName: organizationName.trim(), name: name.trim(), email: email.toLowerCase().trim() };
-    const token = jwt.sign({ id: user.id, email: user.email }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ id: user.id, email: user.email }, jwtSecret, { expiresIn: '7d' });
     res.status(201).json({ token, user });
   } catch (error) { next(error); }
 });
@@ -29,7 +30,7 @@ router.post('/login', async (req, res, next) => {
     if (!rows.length || !(await bcrypt.compare(password || '', rows[0].password_hash)))
       return res.status(401).json({ message: 'Invalid email or password.' });
     const row = rows[0];
-    const token = jwt.sign({ id: row.id, email: row.email }, process.env.JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ id: row.id, email: row.email }, jwtSecret, { expiresIn: '7d' });
     res.json({ token, user: { id: row.id, organizationName: row.organization_name, name: row.name, email: row.email } });
   } catch (error) { next(error); }
 });

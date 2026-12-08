@@ -9,7 +9,9 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'event_platform',
   waitForConnections: true,
   connectionLimit: 10,
-  dateStrings: true
+  dateStrings: true,
+  // Managed cloud MySQL (TiDB Cloud, PlanetScale, Aiven...) requires TLS. Set DB_SSL=true there.
+  ...(process.env.DB_SSL === 'true' ? { ssl: { minVersion: 'TLSv1.2', rejectUnauthorized: true } } : {})
 });
 
 module.exports = pool;

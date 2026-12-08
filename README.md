@@ -589,6 +589,19 @@ VITE_API_URL=https://your-api-domain.com/api
 
 ## 16. Deployment
 
+### Current setup: Vercel (two projects from one repo) + TiDB Cloud (MySQL-compatible)
+
+| Vercel project | Root directory | How it runs |
+|---|---|---|
+| API | `server` | `server/api/index.js` exports the Express app as a **serverless function**. `server/vercel.json` rewrites every path to it. Locally, `npm run dev` still starts a normal server (`require.main === module`). |
+| Frontend | `client` | Vite static build. `client/vercel.json` rewrites all paths to `index.html` so deep links like `/event/:slug` survive a refresh. |
+
+API environment variables on Vercel: `DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, DB_SSL=true, JWT_SECRET, CLIENT_URL`. Frontend: `VITE_API_URL=https://<api-project>.vercel.app/api`.
+
+*Why serverless works here:* the API is already stateless (JWT, no in-memory sessions), so each function instance is interchangeable. The trade-offs are cold starts and one connection pool per instance, which is fine at this scale. At high scale I'd put a connection proxy (RDS Proxy) in front of the database.
+
+### Other options
+
 | Tier | Suggested host | Notes |
 |---|---|---|
 | Database | AWS RDS / Aurora MySQL, Railway, Aiven | Import `database.sql`. Enable automated backups. |
